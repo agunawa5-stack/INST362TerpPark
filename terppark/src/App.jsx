@@ -218,17 +218,19 @@ const filters = {
 
         <ParkingSearch filters={filters} />
 
-        {/* User-facing parking filters */}
-        <ParkingFilters
-          parkingType={parkingType}
-          setParkingType={setParkingType}
-          selectedPermit={selectedPermit}
-          setSelectedPermit={setSelectedPermit}
-          assignedLots={assignedLots}
-          setAssignedLots={setAssignedLots}
-          selectedDateTime={selectedDateTime}
-          setSelectedDateTime={setSelectedDateTime}
-        />
+        {/* hides the parking filters while working on the new layout */}
+        {false && (
+          <ParkingFilters
+            parkingType={parkingType}
+            setParkingType={setParkingType}
+            selectedPermit={selectedPermit}
+            setSelectedPermit={setSelectedPermit}
+            assignedLots={assignedLots}
+            setAssignedLots={setAssignedLots}
+            selectedDateTime={selectedDateTime}
+            setSelectedDateTime={setSelectedDateTime}
+          />
+        )}
 
         <TileLayer
           attribution="&copy; OpenStreetMap contributors &copy; CARTO"
