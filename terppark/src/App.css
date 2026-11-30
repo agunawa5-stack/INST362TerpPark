@@ -84,9 +84,9 @@
 }
 
 .parking-filters {
-  position: absolute;
-  top: 20px;
-  left: 2dvh;
+position: absolute;
+    top: 16px;
+    left: 16px;
   z-index: 1000;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
@@ -401,4 +401,20 @@
 .parking-filters .assigned-lot-help {
   font-size: 10px;
   white-space: nowrap;
+}
+
+/* keeps the search bar and parking filters lined up */
+.parking-search {
+    top: 16px;
+    left: 16px;
+    width: 380px;
+    max-width: calc(100% - 32px);
+}
+
+/* moves the parking filters below the search bar */
+.parking-filters {
+    top: 115px;
+    left: 16px;
+    width: 380px;
+    max-width: calc(100% - 32px);
 }

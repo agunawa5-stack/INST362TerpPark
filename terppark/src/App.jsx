@@ -14,6 +14,7 @@ import { getParkingStatus } from "./utils/parkingRules";
 import ParkingLegend from "./components/ParkingLegend";
 import { useMapEvents } from "react-leaflet";
 import { getCurrentDateTime } from "./utils/dateTime";
+import ParkingSearch from "./components/ParkingSearch";
 
 // Campus boundaries to restrict map panning
 const campusBounds = [
@@ -210,6 +211,8 @@ const filters = {
         <MapResize />
         <ZoomTracker setZoom={setZoom} />
         <ZoomControl position="topright" />
+
+        <ParkingSearch filters={filters} />
 
         {/* User-facing parking filters */}
         <ParkingFilters
