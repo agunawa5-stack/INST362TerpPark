@@ -51,6 +51,7 @@ function ParkingSearch({ filters }) {
     const searchResults = uniqueLots.slice(0, 6);
 
     // stops the map from moving when using the search bar
+    // also closes the results when the user clicks outside
     useEffect(() => {
         const container = searchRef.current;
 
@@ -58,6 +59,23 @@ function ParkingSearch({ filters }) {
 
         L.DomEvent.disableClickPropagation(container);
         L.DomEvent.disableScrollPropagation(container);
+
+        // checks if the user clicked outside the search bar
+        function handleOutsideClick(event) {
+            if (!container.contains(event.target)) {
+                setShowResults(false);
+            }
+        }
+
+        // listens for clicks outside the search bar
+        document.addEventListener("pointerdown", handleOutsideClick);
+
+        return () => {
+            document.removeEventListener(
+                "pointerdown",
+                handleOutsideClick
+            );
+        };
     }, []);
 
     // moves the map to the parking lot the user selected

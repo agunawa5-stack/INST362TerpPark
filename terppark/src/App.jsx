@@ -15,6 +15,7 @@ import ParkingLegend from "./components/ParkingLegend";
 import { useMapEvents } from "react-leaflet";
 import { getCurrentDateTime } from "./utils/dateTime";
 import ParkingSearch from "./components/ParkingSearch";
+import ParkingTimeBar from "./components/ParkingTimeBar";
 
 // Campus boundaries to restrict map panning
 const campusBounds = [
@@ -47,6 +48,9 @@ function App() {
   // Coordinates collected by clicking the map
   const [points, setPoints] = useState([]);
   const [curveControls, setCurveControls] = useState({});
+
+  // turns the polygon drawing tools on or off
+  const showDrawingTools = false;
 
   // Remove the most recently added coordinate
   function undoPoint() {
@@ -123,7 +127,7 @@ const filters = {
   return (
     <div className="map-wrapper">
       {/* Developer-only drawing toolbar */}
-      {import.meta.env.DEV && (
+      {import.meta.env.DEV && showDrawingTools && (
       <div className="drawing-controls">
         <button
           onClick={() => setDrawingEnabled(!drawingEnabled)}
@@ -248,7 +252,7 @@ const filters = {
         })}
 
         {/* Developer drawing layer */}
-        {import.meta.env.DEV && (
+        {import.meta.env.DEV && showDrawingTools && (
           <PolygonDrawer
             enabled={drawingEnabled}
             points={points}
@@ -259,6 +263,11 @@ const filters = {
           />
         )}
       </MapContainer>
+
+      <ParkingTimeBar
+        selectedDateTime={selectedDateTime}
+        setSelectedDateTime={setSelectedDateTime}
+      />
 
       <ParkingLegend />
 

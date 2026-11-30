@@ -1,0 +1,320 @@
+
+
+/* positions the time bar over the map */
+.parking-time-bar {
+    position: absolute;
+    top: 16px;
+    right: 78px;
+    width: 460px;
+    max-width: calc(100% - 32px);
+    z-index: 1100;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* white card containing the timeline */
+.time-bar-card {
+    background: white;
+    padding: 16px 20px;
+    border-radius: 16px;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.15);
+}
+
+/* selected time on the left and date on the right */
+.time-bar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.time-bar-header strong {
+    font-size: 20px;
+    color: #1e293b;
+}
+
+.time-bar-header span {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.time-bar-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* shows the selected time at the top */
+.time-bar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+
+    font-size: 14px;
+    color: #475569;
+}
+
+.time-bar-header strong {
+    font-size: 20px;
+    color: #1e293b;
+}
+
+/* holds the moons and timeline */
+.time-bar-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.time-bar-moon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* timeline container */
+.time-bar-timeline {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    padding-top: 8px;
+}
+
+/* blue timeline slider */
+.time-bar-slider {
+    -webkit-appearance: none;
+    appearance: none;
+
+    width: 100%;
+    height: 8px;
+    margin: 0;
+    display: block;
+
+    border: none;
+    border-radius: 20px;
+    outline-offset: 5px;
+    cursor: pointer;
+
+    background: linear-gradient(
+        to right,
+        #2563eb 0%,
+        #2563eb var(--time-progress),
+        #dbeafe var(--time-progress),
+        #dbeafe 100%
+    );
+}
+
+/* blue slider thumb for chrome and edge */
+.time-bar-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+
+    background: #2563eb;
+    box-shadow: 0 1px 6px rgba(37, 99, 235, 0.25);
+    cursor: grab;
+}
+
+/* blue slider thumb for firefox */
+.time-bar-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+
+    background: #2563eb;
+    box-shadow: 0 1px 6px rgba(37, 99, 235, 0.25);
+    cursor: grab;
+}
+
+.time-bar-slider:active {
+    cursor: grabbing;
+}
+
+.time-bar-slider:focus-visible {
+    outline: 2px solid #2563eb;
+}
+
+/* holds the time labels and small markers */
+.time-bar-markers {
+    position: relative;
+    height: 47px;
+    margin-top: 9px;
+}
+
+.time-bar-marker {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+/* small lines showing important parking times */
+.time-bar-tick {
+    height: 7px;
+    width: 1px;
+    background: #94a3b8;
+}
+
+.time-bar-marker-label {
+    font-size: 10px;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+/* sun shows where noon is on the timeline */
+.time-bar-sun {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    transform: translateX(-50%);
+
+    font-size: 17px;
+    color: #f59e0b;
+}
+
+/* selected date and buttons */
+.time-bar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.time-bar-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.time-bar-date-button,
+.time-bar-now-button {
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.time-bar-date-button {
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    color: #374151;
+}
+
+.time-bar-now-button {
+    background: #dbeafe;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+}
+
+.time-bar-date-button:hover {
+    background: #f1f5f9;
+}
+
+.time-bar-now-button:hover {
+    background: #bfdbfe;
+}
+
+.time-bar-calendar label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.time-bar-calendar input {
+    padding: 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+}
+
+/* adjusts the time bar on smaller screens */
+@media (max-width: 1050px) {
+    .parking-time-bar {
+        top: 96px;
+        left: 16px;
+        right: auto;
+        width: 380px;
+    }
+
+    .parking-filters {
+        top: 260px;
+    }
+}
+
+@media (max-width: 600px) {
+    .parking-time-bar {
+        width: calc(100% - 32px);
+        padding: 14px;
+    }
+
+    .time-bar-main {
+        gap: 8px;
+    }
+
+    .time-bar-marker-label {
+        font-size: 9px;
+    }
+}
+
+
+/* now button when showing the current time */
+.time-bar-now-button.is-current {
+    background: white;
+    border: 1px solid #d1d5db;
+    color: #374151;
+}
+
+/* now button when the user changes the time */
+.time-bar-now-button.is-custom {
+    background: #dbeafe;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+}
+
+.time-bar-now-button.is-current:hover {
+    background: #f1f5f9;
+}
+
+.time-bar-now-button.is-custom:hover {
+    background: #bfdbfe;
+}
+
+
+/* keeps the date input available without displaying it */
+.time-bar-hidden-date {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* keeps the date and now buttons on the right */
+.time-bar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.time-bar-actions {
+    display: flex;
+    gap: 8px;
+}
+
