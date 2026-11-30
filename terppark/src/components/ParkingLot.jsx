@@ -25,8 +25,8 @@ const statusStyles = {
         textColor: "#4b5563",
     },
     unknown: {
-        color: "#9ca3af",
-        fillColor: "#9ca3af",
+        color: "#8B5CF6",
+        fillColor: "#8B5CF6",
         fillOpacity: 0.25,
         weight: 3,
         textColor: "#4b5563",
@@ -92,6 +92,7 @@ function ParkingLot({
 
   return (
     <Polygon
+      key={`${lot.id}-${status}`}
       positions={lot.coordinates}
       pathOptions={{
         color: style.color,
@@ -102,7 +103,6 @@ function ParkingLot({
     >
     {zoom >= 16 && (
        <Tooltip
-          key={`${lot.id}-${status}`}
           permanent
           direction="center"
           className={`parking-lot-label parking-lot-label-${status}`}

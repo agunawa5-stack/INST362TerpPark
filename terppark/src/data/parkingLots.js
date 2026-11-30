@@ -20,7 +20,7 @@ export const parkingLots = parsedData.data
       permitCategory: row.permitCategory
         ? row.permitCategory.split("|").map((value) => value.trim())
         : ["unknown"],
-      description: row.notes || "Parking information coming soon",
+      description: row.notes?.trim() || "",
       // convert coordinate text into an actual array
       coordinates: JSON.parse(row.cords),
 }));

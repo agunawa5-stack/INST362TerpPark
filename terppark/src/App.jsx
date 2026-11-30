@@ -13,6 +13,7 @@ import { parkingLots } from "./data/parkingLots";
 import { getParkingStatus } from "./utils/parkingRules";
 import ParkingLegend from "./components/ParkingLegend";
 import { useMapEvents } from "react-leaflet";
+import { getCurrentDateTime } from "./utils/dateTime";
 
 // Campus boundaries to restrict map panning
 const campusBounds = [
@@ -33,8 +34,9 @@ function ZoomTracker({ setZoom }) {
 function App() {
   const [parkingType, setParkingType] = useState("visitor");
   const [selectedPermit, setSelectedPermit] = useState("");
-  const [parkingTime, setParkingTime] = useState("now");
-  const [selectedDateTime, setSelectedDateTime] = useState("");
+  const [assignedLots, setAssignedLots] = useState([]);
+  const [selectedDateTime, setSelectedDateTime] = useState(
+    getCurrentDateTime);
   const [zoom, setZoom] = useState(16);
   const [savedPolygons, setSavedPolygons] = useState([]);
   
@@ -112,13 +114,15 @@ function App() {
 const filters = {
   parkingType,
   selectedPermit,
-  parkingTime,
+  assignedLots,
+  parkingTime: "later",
   selectedDateTime,
 };
 
   return (
     <div className="map-wrapper">
       {/* Developer-only drawing toolbar */}
+      {import.meta.env.DEV && (
       <div className="drawing-controls">
         <button
           onClick={() => setDrawingEnabled(!drawingEnabled)}
@@ -189,6 +193,7 @@ const filters = {
           </div>
         )}
       </div>
+    )}
 
       <MapContainer
         center={[38.9869, -76.9426]}
@@ -212,8 +217,8 @@ const filters = {
           setParkingType={setParkingType}
           selectedPermit={selectedPermit}
           setSelectedPermit={setSelectedPermit}
-          parkingTime={parkingTime}
-          setParkingTime={setParkingTime}
+          assignedLots={assignedLots}
+          setAssignedLots={setAssignedLots}
           selectedDateTime={selectedDateTime}
           setSelectedDateTime={setSelectedDateTime}
         />
@@ -240,14 +245,16 @@ const filters = {
         })}
 
         {/* Developer drawing layer */}
-        <PolygonDrawer
-          enabled={drawingEnabled}
-          points={points}
-          setPoints={setPoints}
-          curveControls={curveControls}
-          setCurveControls={setCurveControls}
-          savedPolygons={savedPolygons}
-        />
+        {import.meta.env.DEV && (
+          <PolygonDrawer
+            enabled={drawingEnabled}
+            points={points}
+            setPoints={setPoints}
+            curveControls={curveControls}
+            setCurveControls={setCurveControls}
+            savedPolygons={savedPolygons}
+          />
+        )}
       </MapContainer>
 
       <ParkingLegend />

@@ -88,6 +88,8 @@
   top: 20px;
   left: 2dvh;
   z-index: 1000;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
 
   width: 320px;
   max-width: calc(100vw - 80px);
@@ -273,4 +275,130 @@
 
 .leaflet-tooltip.parking-lot-label-paid {
   color: #1d4ed8;
+}
+
+
+/* text that explains how to select assigned lots */
+.assigned-lot-help {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 6px 0 10px;
+}
+
+/* displays the checkboxes in two columns */
+.assigned-lot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+
+/* displays each checkbox beside its parking lot name */
+.parking-filters .filter-section .assigned-lot-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+
+  width: auto;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* prevents the checkbox from using the regular input styles */
+.parking-filters .assigned-lot-option input[type="checkbox"] {
+  display: inline-block;
+  appearance: auto;
+
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+
+  flex: 0 0 18px;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+/* keeps the parking lot name beside the checkbox */
+.parking-filters .assigned-lot-option span {
+  display: inline;
+  line-height: 1.2;
+}
+
+.assigned-lot-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+}
+
+/* selected count and clear button */
+.assigned-lot-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.assigned-lot-footer button {
+  width: auto;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+/* displays selected lots as small tags */
+.selected-lot-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.selected-lot-tag {
+  padding: 4px 8px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* explanatory text */
+.assigned-lot-help {
+  margin: 6px 0 10px;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+/* date and time field with a reset button */
+.parking-datetime-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.parking-datetime-row input {
+  min-width: 0;
+  flex: 1;
+}
+
+.parking-now-button {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  color: #1d4ed8;
+  cursor: pointer;
+}
+
+.parking-filters .assigned-lot-help {
+  font-size: 10px;
+  white-space: nowrap;
 }
