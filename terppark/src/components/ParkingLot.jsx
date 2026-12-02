@@ -1,4 +1,6 @@
 import { Polygon, Popup, Tooltip } from "react-leaflet";
+import { useEffect, useRef } from "react";
+import { useMap } from "react-leaflet";
 import "./ParkingLot.css";
 
 //status colors
@@ -74,32 +76,70 @@ const restrictionLabels = {
     visitor_paid: "Daily, 7AM – 12AM",
 };
 
-function ParkingLot({
-    lot,
-    status = "unknown",
-    reason = "",
-    zoom = 16
-}) {
-  const style = statusStyles[status] || statusStyles.unknown;
+function ParkingLot({ lot, status, reason, zoom, selectedLot }) {
+    const map = useMap();
+    const polygonRef = useRef(null);
 
-    // gets the permit categories associated with the lot
+    // gets the colors for the current parking status
+    const style = statusStyles[status] || statusStyles.unknown;
+
+    // gets the permit categories for this lot
     const permits = lot.permitCategory || [];
 
-    // gets the normal enforcement hours for the lot
+    // gets the normal enforcement hours
     const enforcementHours =
-        restrictionLabels[lot.restrictionType] ||
-        "See posted parking signs";
+    restrictionLabels[lot.restrictionType] || "Check posted signs";
+
+
+useEffect(() => {
+    // only opens the popup for the selected parking lot
+    if (selectedLot?.id !== lot.id) return;
+
+    const polygon = polygonRef.current;
+    if (!polygon) return;
+
+    // opens the existing popup after the map finishes flying
+    polygon.openPopup();
+
+    // waits for the popup to appear on the screen
+    const frame = requestAnimationFrame(() => {
+        const popup = polygon.getPopup();
+        const popupElement = popup?.getElement();
+
+        if (!popupElement) return;
+
+        // gets the popup and map positions
+        const popupRect = popupElement.getBoundingClientRect();
+        const mapRect = map.getContainer().getBoundingClientRect();
+
+        // calculates how far the popup is from the center
+        const offsetX =
+            popupRect.left + popupRect.width / 2 -
+            (mapRect.left + mapRect.width / 2);
+
+        const offsetY =
+            popupRect.top + popupRect.height / 2 -
+            (mapRect.top + mapRect.height / 2);
+
+        // moves the map once to center the popup
+        map.panBy([offsetX, offsetY], {
+            animate: false,
+        });
+    });
+
+    return () => cancelAnimationFrame(frame);
+    }, [selectedLot, lot.id, map]);
 
   return (
     <Polygon
-      key={`${lot.id}-${status}`}
-      positions={lot.coordinates}
-      pathOptions={{
-        color: style.color,
-        weight: 3,
-        fillColor: style.fillColor,
-        fillOpacity: style.fillOpacity,
-      }}
+        ref={polygonRef}
+        positions={lot.coordinates}
+        pathOptions={{
+            color: style.color,
+            weight: 3,
+            fillColor: style.fillColor,
+            fillOpacity: style.fillOpacity,
+        }}
     >
     {zoom >= 16 && (
        <Tooltip
@@ -115,7 +155,7 @@ function ParkingLot({
                 className="parking-popup"
                 minWidth={400}
                 maxWidth={500}
-                autoPan={true}
+                autoPan={false}
             >
                 <div className="parking-card">
 

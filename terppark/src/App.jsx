@@ -37,6 +37,7 @@ function App() {
   const [parkingType, setParkingType] = useState("visitor");
   const [selectedPermit, setSelectedPermit] = useState("");
   const [assignedLots, setAssignedLots] = useState([]);
+  const [selectedLot, setSelectedLot] = useState(null);
   const [selectedDateTime, setSelectedDateTime] = useState(
     getCurrentDateTime);
   const [zoom, setZoom] = useState(16);
@@ -216,10 +217,15 @@ const filters = {
         <ZoomTracker setZoom={setZoom} />
         <ZoomControl position="topright" />
 
-        <ParkingSearch filters={filters} />
+        <ZoomControl position="topright" />
 
-        {/* hides the parking filters while working on the new layout */}
-        {false && (
+        {/* holds the search bar and filters on the same row */}
+        <div className="map-top-controls">
+          <ParkingSearch
+            filters={filters}
+            onSelectLot={(lotId) => setSelectedLot({ id: lotId })}
+          />
+
           <ParkingFilters
             parkingType={parkingType}
             setParkingType={setParkingType}
@@ -227,10 +233,9 @@ const filters = {
             setSelectedPermit={setSelectedPermit}
             assignedLots={assignedLots}
             setAssignedLots={setAssignedLots}
-            selectedDateTime={selectedDateTime}
-            setSelectedDateTime={setSelectedDateTime}
           />
-        )}
+        </div>
+
 
         <TileLayer
           attribution="&copy; OpenStreetMap contributors &copy; CARTO"
@@ -249,6 +254,7 @@ const filters = {
               status={result.status}
               reason={result.reason}
               zoom={zoom}
+              selectedLot={selectedLot}
             />
           );
         })}

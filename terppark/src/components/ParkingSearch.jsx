@@ -17,7 +17,7 @@ const statusColors = {
     event: "#f59e0b",
 };
 
-function ParkingSearch({ filters }) {
+function ParkingSearch({ filters, onSelectLot }) {
     const map = useMap();
 
     const [searchTerm, setSearchTerm] = useState("");
@@ -78,20 +78,28 @@ function ParkingSearch({ filters }) {
         };
     }, []);
 
-    // moves the map to the parking lot the user selected
+
     function handleSelectLot(lot) {
+        // gets the boundaries of the selected parking lot
         const bounds = L.latLngBounds(lot.coordinates);
 
+        // waits for the map to finish flying before opening the popup
+        map.once("moveend", () => {
+            onSelectLot(lot.id);
+        });
+
+        // moves the map to the selected parking lot
         map.flyToBounds(bounds, {
             padding: [70, 70],
             maxZoom: 17,
             duration: 0.8,
         });
 
-        // updates the search bar and closes the results
+        // updates the search bar and closes suggestions
         setSearchTerm(lot.displayName);
         setShowResults(false);
     }
+
 
     return (
         <div className="parking-search" ref={searchRef}>

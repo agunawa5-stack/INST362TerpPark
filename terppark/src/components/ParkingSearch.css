@@ -129,3 +129,93 @@
     right: 0;
     z-index: 1201;
 }
+
+
+/* removes the gap between search and suggestions */
+.parking-search-results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0;
+
+  background: white;
+
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+
+  /* makes the scrollbar appear inside the dropdown */
+  max-height: 320px;
+  overflow-y: auto;
+
+  /* thin scrollbar for Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #2563eb #f1f5f9;
+}
+
+/* rounds only the top corners when suggestions are open */
+.parking-search:has(.parking-search-results) input {
+  border-radius: 16px 16px 0 0;
+}
+
+/* removes the bottom border between search and results */
+.parking-search:has(.parking-search-results) input {
+  border-bottom-color: transparent;
+}
+
+/* custom scrollbar for Chrome and Edge */
+.parking-search-results::-webkit-scrollbar {
+  width: 8px;
+}
+
+/* scrollbar background */
+.parking-search-results::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+
+/* blue scrollbar handle */
+.parking-search-results::-webkit-scrollbar-thumb {
+  background: #2563eb;
+  border-radius: 999px;
+  border: 1px solid #f1f5f9;
+}
+
+/* darkens the scrollbar when hovering */
+.parking-search-results::-webkit-scrollbar-thumb:hover {
+  background: #1d4ed8;
+}
+
+
+/* custom scrollbar for search suggestions */
+.parking-search-results {
+  scrollbar-width: auto;
+  scrollbar-color: #2563eb #f1f5f9;
+  scrollbar-gutter: stable;
+}
+
+/* sets the scrollbar width */
+.parking-search-results::-webkit-scrollbar {
+  width: 12px;
+}
+
+/* light gray scrollbar background */
+.parking-search-results::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+
+/* blue scrollbar handle */
+.parking-search-results::-webkit-scrollbar-thumb {
+  background: #2563eb;
+  border-radius: 999px;
+  border: 2px solid #f1f5f9;
+}
+
+/* darker blue when hovering */
+.parking-search-results::-webkit-scrollbar-thumb:hover {
+  background: #1d4ed8;
+}

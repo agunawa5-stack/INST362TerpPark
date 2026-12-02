@@ -1,11 +1,11 @@
+
 /* filters for parking lot search */
 
 import { useState, useRef, useEffect } from "react";
 import L from "leaflet";
-import dropdownArrow from "../assets/dropdown-arrow.svg";
 import { parkingLots } from "../data/parkingLots";
 import { getAssignmentCode } from "../utils/lotGroups";
-import { getCurrentDateTime } from "../utils/dateTime";
+import "./ParkingFilters.css";
 
 // connects permit types to the categories in our CSV
 const permitCategoryMap = {
@@ -15,13 +15,20 @@ const permitCategoryMap = {
   staff: "faculty_staff",
 };
 
+// labels for the permit dropdown
+const permitOptions = [
+  { value: "commuter", label: "Student - Commuter" },
+  { value: "resident", label: "Student - Resident" },
+  { value: "overnight", label: "Student - Overnight Storage" },
+  { value: "staff", label: "Faculty / Staff" },
+  { value: "special", label: "Other / Special Permit" },
+];
 
 // gets the parking lots based on the permit selected by the user
 function getLotOptions(selectedPermit) {
   const category = permitCategoryMap[selectedPermit];
 
   const matchingLots = parkingLots.filter((lot) => {
-
     // special permits only show special or unverified lots
     if (selectedPermit === "special") {
       return (
@@ -32,10 +39,7 @@ function getLotOptions(selectedPermit) {
     }
 
     // other permits show lots that match their category
-    return (
-      category &&
-      lot.permitCategory?.includes(category)
-    );
+    return category && lot.permitCategory?.includes(category);
   });
 
   // groups parking sections and removes duplicate lot codes
@@ -49,12 +53,9 @@ function getLotOptions(selectedPermit) {
 
   // sorts the lots in numerical and alphabetical order
   return uniqueCodes.sort((a, b) =>
-    a.localeCompare(b, undefined, {
-      numeric: true,
-    })
+    a.localeCompare(b, undefined, { numeric: true })
   );
 }
-
 
 function ParkingFilters({
   parkingType,
@@ -63,240 +64,220 @@ function ParkingFilters({
   setSelectedPermit,
   assignedLots,
   setAssignedLots,
-  selectedDateTime,
-  setSelectedDateTime,
 }) {
-    const [isCollapsed, setIsCollapsed] = useState(false);;
+  // tracks which dropdown is open
+  const [openFilter, setOpenFilter] = useState(null);
+  const filterRef = useRef(null);
 
-     // gets a reference to the parking filters panel
-    const filterRef = useRef(null);
+  useEffect(() => {
+    const container = filterRef.current;
+    if (!container) return;
 
-    useEffect(() => {
-    const panel = filterRef.current;
+    // stops clicks and scrolling from interacting with the map
+    L.DomEvent.disableClickPropagation(container);
+    L.DomEvent.disableScrollPropagation(container);
 
-    if (!panel) return;
+    // closes the dropdown when clicking outside the filters
+    function handleOutsideClick(event) {
+      if (!container.contains(event.target)) {
+        setOpenFilter(null);
+      }
+    }
 
-    // stops scroll events from reaching the Leaflet map
-    L.DomEvent.disableScrollPropagation(panel);
+    document.addEventListener("pointerdown", handleOutsideClick);
 
-    // removes the event listener when the component unmounts
     return () => {
-        L.DomEvent.off(
-        panel,
-        "wheel",
-        L.DomEvent.stopPropagation
-        );
+      document.removeEventListener("pointerdown", handleOutsideClick);
     };
-    }, []);
+  }, []);
 
+  // gets the lot choices for the selected permit
   const lotOptions =
     parkingType === "permit" && selectedPermit
       ? getLotOptions(selectedPermit)
       : [];
 
-    // switches between visitor and permit parking
-    function handleParkingTypeChange(event) {
-        setParkingType(event.target.value);
-        setSelectedPermit("");
-        setAssignedLots([]);
-    }
+  // opens one dropdown at a time
+  function toggleFilter(filterName) {
+    setOpenFilter((previous) =>
+      previous === filterName ? null : filterName
+    );
+  }
 
-    // updates the permit and clears old lot assignments
-    function handlePermitChange(event) {
-        setSelectedPermit(event.target.value);
-        setAssignedLots([]);
-    }
+  // switches between visitor and permit parking
+  function handleParkingTypeChange(value) {
+    setParkingType(value);
+    setSelectedPermit("");
+    setAssignedLots([]);
+    setOpenFilter(null);
+  }
 
-    // adds or removes a lot from the user's selection
-    function handleLotChange(code) {
+  // updates the permit and clears old lot assignments
+  function handlePermitChange(value) {
+    setSelectedPermit(value);
+    setAssignedLots([]);
+    setOpenFilter(null);
+  }
+
+  // adds or removes a lot from the user's selection
+  function handleLotChange(code) {
     setAssignedLots((previous) =>
       previous.includes(code)
         ? previous.filter((lot) => lot !== code)
         : [...previous, code]
     );
   }
- 
-    return (
-    <div
-        ref={filterRef}
-        className={`parking-filters ${isCollapsed ? "collapsed" : ""}`}>
 
-        {/* Header with collapse button */}
-        <div className="filter-header">
-        <h2>Parking Filters</h2>
+  // displays the selected permit name
+  const permitLabel =
+    permitOptions.find((option) => option.value === selectedPermit)
+      ?.label || "Select Permit";
+
+  return (
+    <div ref={filterRef} className="parking-filter-pills">
+
+      {/* parking access pill */}
+      <div className="parking-filter-group">
+        <button
+          type="button"
+          className={`parking-filter-pill ${
+            parkingType === "permit" ? "active" : ""
+          }`}
+          onClick={() => toggleFilter("access")}
+          aria-expanded={openFilter === "access"}
+        >
+          {parkingType === "visitor"
+            ? "Visitor / No Permit"
+            : "Permit Holder"}
+
+          <span className="filter-pill-arrow">▾</span>
+        </button>
+
+        {openFilter === "access" && (
+          <div className="parking-filter-dropdown">
             <button
-                type="button"
-                className="collapse-button"
-                onClick={() => setIsCollapsed(!isCollapsed)}
-                aria-label={isCollapsed ? "Expand filters" : "Collapse filters"}
-                aria-expanded={!isCollapsed}
+              type="button"
+              className={`filter-dropdown-option ${
+                parkingType === "visitor" ? "selected" : ""
+              }`}
+              onClick={() => handleParkingTypeChange("visitor")}
             >
-                <img
-                src={dropdownArrow} alt=""
-                className={`collapse-icon ${isCollapsed ? "rotated" : ""}`}
-                />
+              Visitor / No Permit
             </button>
-            </div>
 
-        {/* only show filter contents when expanded */}
-        {!isCollapsed && (
-            <div className="filter-content">
+            <button
+              type="button"
+              className={`filter-dropdown-option ${
+                parkingType === "permit" ? "selected" : ""
+              }`}
+              onClick={() => handleParkingTypeChange("permit")}
+            >
+              I Have a UMD Parking Permit
+            </button>
+          </div>
+        )}
+      </div>
 
-                {/* Parking access selection */}
-                <div className="filter-section">
-                <label htmlFor="parking-type">Parking Access</label>
+      {/* permit type pill */}
+      {parkingType === "permit" && (
+        <div className="parking-filter-group">
+          <button
+            type="button"
+            className={`parking-filter-pill ${
+              selectedPermit ? "active" : ""
+            }`}
+            onClick={() => toggleFilter("permit")}
+            aria-expanded={openFilter === "permit"}
+          >
+            {permitLabel}
+            <span className="filter-pill-arrow">▾</span>
+          </button>
 
-                <select
-                    id="parking-type"
-                    value={parkingType}
-                    onChange={handleParkingTypeChange}
+          {openFilter === "permit" && (
+            <div className="parking-filter-dropdown">
+              {permitOptions.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`filter-dropdown-option ${
+                    selectedPermit === option.value
+                      ? "selected"
+                      : ""
+                  }`}
+                  onClick={() => handlePermitChange(option.value)}
                 >
-                    <option value="visitor">
-                    Visitor / No Permit
-                    </option>
-                    <option value="permit">
-                    I Have a UMD Parking Permit
-                    </option>
-                </select>
+                  {option.label}
+                </button>
+              ))}
             </div>
+          )}
+        </div>
+      )}
 
-          {/* Only show permit options for permit holders */}
-          {parkingType === "permit" && (
-            <>
-              <div className="filter-section">
-                <label htmlFor="permit-type">
-                  Permit Type
-                </label>
+      {/* assigned parking lots pill */}
+      {parkingType === "permit" && selectedPermit && (
+        <div className="parking-filter-group">
+          <button
+            type="button"
+            className={`parking-filter-pill ${
+              assignedLots.length > 0 ? "active" : ""
+            }`}
+            onClick={() => toggleFilter("lots")}
+            aria-expanded={openFilter === "lots"}
+          >
+            Assigned Lots
+            {assignedLots.length > 0 && ` (${assignedLots.length})`}
+            <span className="filter-pill-arrow">▾</span>
+          </button>
 
-                <select
-                  id="permit-type"
-                  value={selectedPermit}
-                  onChange={handlePermitChange}
-                >
-                  <option value="">
-                    Select your permit
-                  </option>
-
-                  <option value="commuter">
-                    Student - Commuter
-                  </option>
-
-                  <option value="resident">
-                    Student - Resident
-                  </option>
-
-                  <option value="overnight">
-                    Student - Overnight Storage
-                  </option>
-
-                  <option value="staff">
-                    Faculty / Staff
-                  </option>
-
-                  <option value="special">
-                    Other / Special Permit
-                  </option>
-                </select>
-              </div>
-              
-            {/* shows the parking lots for the selected permit */}
-            {selectedPermit && (
-            <div className="filter-section">
-
-                <label>Your Assigned Parking Lots</label>
-
-                <p className="assigned-lot-help">
+          {openFilter === "lots" && (
+            <div className="parking-filter-dropdown parking-lots-dropdown">
+              <p className="filter-dropdown-help">
                 Select the lots listed on your UMD parking registration.
-                </p>
+              </p>
 
-                {/* shows the parking lots as a two-column checklist */}
-                <div className="assigned-lot-grid">
+              {/* shows assigned lots as checkboxes */}
+              <div className="filter-lot-grid">
                 {lotOptions.map((code) => (
-                    <label
-                        key={code}
-                        className="assigned-lot-option"
-                        >
-                        <input
-                            type="checkbox"
-                            checked={assignedLots.includes(code)}
-                            onChange={() => handleLotChange(code)}
-                        />
-
-                        <span>
-                            {["SDG", "TTG", "RDG", "MLG", "ULG"].includes(code)
-                                ? code
-                                : `Lot ${code}`}
-                        </span>
-                    </label>
+                  <label key={code} className="filter-lot-option">
+                    <input
+                      type="checkbox"
+                      checked={assignedLots.includes(code)}
+                      onChange={() => handleLotChange(code)}
+                    />
+                    <span>
+                      {["SDG", "TTG", "RDG", "MLG", "ULG"].includes(code)
+                        ? code
+                        : `Lot ${code}`}
+                    </span>
+                  </label>
                 ))}
-                </div>
+              </div>
 
-                {/* message if we don't have any matching lots */}
-                {lotOptions.length === 0 && (
-                <p className="assigned-lot-help">
-                    No matching parking lots found.
+              {lotOptions.length === 0 && (
+                <p className="filter-dropdown-help">
+                  No matching parking lots found.
                 </p>
-                )}
+              )}
 
-                {/* shows how many lots are selected and lets users clear them */}
-                <div className="assigned-lot-footer">
-                <span>
-                    {assignedLots.length} selected
-                </span>
+              {/* shows selected count and clear button */}
+              <div className="filter-lot-footer">
+                <span>{assignedLots.length} selected</span>
 
                 <button
-                    type="button"
-                    onClick={() => setAssignedLots([])}
-                    disabled={assignedLots.length === 0}
+                  type="button"
+                  onClick={() => setAssignedLots([])}
+                  disabled={assignedLots.length === 0}
                 >
-                    Clear
+                  Clear
                 </button>
-                </div>
+              </div>
 
-                <p className="assigned-lot-help">
-                Check your registration for the exact lots you can use.
-                </p>
-
+              <p className="filter-dropdown-help">
+                Always check your registration and posted signs.
+              </p>
             </div>
-            )}
-            </>
           )}
-
-          {/* automatically starts at the current date and time */}
-          <div className="filter-section">
-            <label htmlFor="parking-date">
-              Parking Date & Time
-            </label>
-
-            <div className="parking-datetime-row">
-              <input
-                id="parking-date"
-                type="datetime-local"
-                value={selectedDateTime}
-                onChange={(event) =>
-                  setSelectedDateTime(event.target.value)
-                }
-              />
-
-              <button
-                type="button"
-                className="parking-now-button"
-                onClick={() =>
-                  setSelectedDateTime(getCurrentDateTime())
-                }
-              >
-                Now
-              </button>
-            </div>
-          </div>
-
-          {/* general parking reminder */}
-          <p className="filter-note">
-            Parking eligibility depends on your assigned
-            permit, posted lot signs, and applicable
-            time restrictions.
-          </p>
-
         </div>
       )}
     </div>
