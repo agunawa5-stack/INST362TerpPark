@@ -64,7 +64,11 @@ npm ci
 
 ### 2. Configure your CARTO key
 
-To run your own copy, obtain a CARTO key authorized for the app's map service through your CARTO account. See [CARTO's credential-management documentation](https://docs.carto.com/carto-user-manual/developers/managing-credentials) for account setup guidance.
+To run your own copy, request a CARTO Basemaps API key from [CARTO’s website](https://carto.com/basemaps/apikey/).
+
+TerpPark was built using CARTO’s Voyager basemap. You can use another compatible CARTO basemap style by updating the tile URL in `src/App.jsx` and keeping your CARTO Basemaps API key configured.
+
+To find other map styles and learn more, visit the [CARTO Basemaps documentation](https://github.com/CartoDB/basemap-styles).
 
 Inside the `terppark` folder, create a file named `.env.local`, next to `package.json`. Add:
 
